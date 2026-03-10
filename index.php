@@ -782,6 +782,10 @@ if ($res_review = mysqli_query($conn, $sql_review)) {
                 <div class="form-group">
                     <input type="password" name="password" placeholder="Password" required>
                 </div>
+                <div style="text-align: right; margin-top: -10px; margin-bottom: 15px;">
+                    <a href="#" id="switchForgot" style="font-size: 0.85rem; color: var(--accent); font-weight: 600; text-decoration: none;">Forgot Password?</a>
+                </div>
+                
                 <button type="submit" name="login" class="btn-full">Log In</button>
                 <div class="modal-footer-link">
                     Don't have an account? <a href="#" id="switchRegister">Sign Up</a>
@@ -796,7 +800,7 @@ if ($res_review = mysqli_query($conn, $sql_review)) {
             <h3>Create Account</h3>
             <p>Join our community of art lovers.</p>
             <?php if(isset($_SESSION['error_message']) && isset($_GET['signup'])): ?>
-                <div class="alert-error"><?php echo $_SESSION['error_message']; unset($_SESSION['error_message']); ?></div>
+                <div class="alert-error" style="color:red; margin-bottom:10px;"><?php echo $_SESSION['error_message']; unset($_SESSION['error_message']); ?></div>
             <?php endif; ?>
             <form action="index.php" method="POST">
                 <div class="form-group">
@@ -814,6 +818,31 @@ if ($res_review = mysqli_query($conn, $sql_review)) {
                 <button type="submit" name="sign" class="btn-full">Sign Up</button>
                 <div class="modal-footer-link">
                     Already a member? <a href="#" id="switchLogin">Log In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="forgotModal">
+        <div class="modal-card small">
+            <button class="modal-close">×</button>
+            <h3>Reset Password</h3>
+            <p style="margin-bottom: 15px; color: #666; font-size: 0.9rem;">Enter your email to receive a password reset link.</p>
+            
+            <?php if(isset($_SESSION['error_message']) && isset($_GET['forgot'])): ?>
+                <div class="alert-error" style="color:red; margin-bottom:10px; font-size:0.9rem; text-align:center;"><?php echo $_SESSION['error_message']; unset($_SESSION['error_message']); ?></div>
+            <?php endif; ?>
+            <?php if(isset($_SESSION['success_message']) && isset($_GET['forgot'])): ?>
+                <div class="alert-success" style="color:green; margin-bottom:10px; font-size:0.9rem; text-align:center; font-weight: bold;"><?php echo $_SESSION['success_message']; unset($_SESSION['success_message']); ?></div>
+            <?php endif; ?>
+
+            <form action="send_password_reset.php" method="POST">
+                <div class="form-group">
+                    <input type="email" name="email" placeholder="Email Address" required>
+                </div>
+                <button type="submit" class="btn-full">Send Reset Link</button>
+                <div class="modal-footer-link">
+                    Remembered your password? <a href="#" id="switchLoginFromForgot">Log In</a>
                 </div>
             </form>
         </div>
@@ -897,6 +926,10 @@ if ($res_review = mysqli_query($conn, $sql_review)) {
         const signupModal = document.getElementById('signupModal');
         const reserveModal = document.getElementById('reserveModal');
         const copyModal = document.getElementById('copyModal');
+        
+        // ADDED: Forgot Modal Variable
+        const forgotModal = document.getElementById('forgotModal'); 
+        
         const closeBtns = document.querySelectorAll('.modal-close');
 
         function closeModal() { document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('active')); }
@@ -908,8 +941,14 @@ if ($res_review = mysqli_query($conn, $sql_review)) {
         document.getElementById('switchRegister')?.addEventListener('click', (e) => { e.preventDefault(); closeModal(); signupModal.classList.add('active'); });
         document.getElementById('switchLogin')?.addEventListener('click', (e) => { e.preventDefault(); closeModal(); loginModal.classList.add('active'); });
 
+        // ADDED: Navigation between Forgot/Login Modals
+        document.getElementById('switchForgot')?.addEventListener('click', (e) => { e.preventDefault(); closeModal(); forgotModal.classList.add('active'); });
+        document.getElementById('switchLoginFromForgot')?.addEventListener('click', (e) => { e.preventDefault(); closeModal(); loginModal.classList.add('active'); });
+
+        // Trigger modals from PHP GET Variables
         <?php if(isset($_GET['login'])): ?> loginModal.classList.add('active'); <?php endif; ?>
         <?php if(isset($_GET['signup'])): ?> signupModal.classList.add('active'); <?php endif; ?>
+        <?php if(isset($_GET['forgot'])): ?> forgotModal.classList.add('active'); <?php endif; ?>
 
         // --- RESERVATION ---
         window.openReserveModal = function(id, title) {
@@ -1010,7 +1049,7 @@ if ($res_review = mysqli_query($conn, $sql_review)) {
                                         item.innerHTML = `
                                             <div class="notif-msg">${notif.message}</div>
                                             <div class="notif-time">${notif.created_at}</div>
-                                            <button class="btn-notif-close" title="Delete">&times;</button>
+                                            <button class="btn-notif-close" title="Delete">×</button>
                                         `;
                                         
                                         // Mark Read on Click
